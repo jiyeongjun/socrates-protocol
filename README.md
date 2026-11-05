@@ -23,7 +23,15 @@ Example: `$socrates-step Grow this task app into a team work tracker.` No produc
 
 See the [skill source](reference/socrates-step/SKILL.md), [worked cases](reference/socrates-step/references/worked-cases.md), and [source analysis](reference/socrates-step/references/sources.md). This is an independent adaptation of Kent Beck's published practices, not an official Kent Beck package.
 
-The local-source installer below now installs both Socrates and Socrates Step. Existing published release tags may not include the new skill.
+## Socrates Setup: establish project coding rules
+
+Use `$socrates-setup` in Codex or `/socrates-setup` in Claude Code to inspect the repository and create or refine coding instructions. It places shared rules and frontend/backend rules in appropriately scoped instruction files, preserving existing guidance and avoiding duplicates on repeated runs. It also works before a stack has been chosen, without inventing a framework or scaffolding an application.
+
+The preferred design composes pure calculations and cohesive components: backend services orchestrate use cases, with injected class components when dependencies or lifecycle justify them; frontend state and effects use the framework's existing mechanisms. Boundaries should improve readability, not force a file or layer for every function. KISS, YAGNI, and SOLID become practical selection criteria rather than mandatory abstractions. Existing architecture does not require a wholesale migration.
+
+Example: `$socrates-setup Set up common, frontend, and backend coding instructions for this monorepo.` For a focused request, specify frontend or backend. Only instruction documents change; this does not impose Socrates Step's approval or test-first loop on ordinary work. See the [skill source](reference/socrates-setup/SKILL.md) and [verification report](evals/reports/2026-11-05-socrates-setup.md).
+
+The local-source installer below installs Socrates, Socrates Step, and Socrates Setup. Existing published release tags may not include the newer skills.
 
 ## Align a coding request
 

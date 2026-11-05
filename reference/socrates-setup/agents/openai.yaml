@@ -1,0 +1,4 @@
+interface:
+  display_name: "Socrates Setup"
+  short_description: "Set repository-specific frontend and backend coding rules"
+  default_prompt: "Use $socrates-setup to inspect this repository and set up concise common, frontend, and backend coding instructions where applicable."

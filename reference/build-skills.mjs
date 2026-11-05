@@ -1,9 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  socratesStepSourceDir,
-  socratesStepTargets,
-  socratesStepFiles,
+  companionSkills,
+  companionSkillFiles,
   agentTargetPath,
   buildOpenAIYaml,
   buildSkillDocument,
@@ -73,10 +72,13 @@ for (const name of codexAgentNames) {
   await writeTextFile(codexAgentTargets[name], contents);
 }
 
-for (const [platform, dir] of Object.entries(socratesStepTargets)) {
-  for (const name of socratesStepFiles(platform)) {
-    const contents = await readFile(path.join(socratesStepSourceDir, name), "utf8");
-    await writeTextFile(path.join(dir, name), contents.trimEnd());
+for (const skill of companionSkills) {
+  for (const [platform, dir] of Object.entries(skill.targets)) {
+    for (const name of companionSkillFiles(skill, platform)) {
+      const contents = await readFile(path.join(skill.sourceDir, name), "utf8");
+      await writeTextFile(path.join(dir, name), contents.trimEnd());
+    }
   }
 }
+
 await pruneUnexpectedGeneratedPaths();

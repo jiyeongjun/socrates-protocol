@@ -23,7 +23,15 @@ Socrates가 요구사항과 설계를 정렬하고, Socrates Step이 구현 중�
 
 확인 전에는 코드·테스트·설정을 수정하지 않습니다. 승인된 단계 안의 테스트와 내부 정리는 이어서 수행합니다. 리팩터링은 실제로 다음 변경을 어렵게 만드는 구조가 있을 때만 합니다. [스킬 원본](reference/socrates-step/SKILL.md), [적용 예시](reference/socrates-step/references/worked-cases.md), [출처와 설계 판단](reference/socrates-step/references/sources.md)을 참고하세요. Kent Beck의 공개 자료를 참고한 독립적인 스킬이며 공식 배포물이 아닙니다.
 
-아래 로컬 설치 명령은 Socrates와 Socrates Step을 함께 설치합니다. 기존 릴리스 태그에는 Socrates Step이 포함되지 않을 수 있습니다.
+## Socrates Setup: 프로젝트 코딩 지침 설정
+
+`$socrates-setup`(Codex) 또는 `/socrates-setup`(Claude Code)은 저장소를 확인해 공통·프론트엔드·백엔드 코딩 지침을 적절한 범위의 지침 파일에 작성합니다. 기존 규칙을 보존하고, 다시 실행해도 같은 규칙을 중복해서 추가하지 않습니다. 스택을 정하지 않은 빈 저장소에서도 프레임워크나 제품 코드를 만들지 않고 지침을 설정할 수 있습니다.
+
+순수함수와 책임이 응집된 컴포넌트를 조합하는 구성을 선호합니다. 백엔드 서비스는 유스케이스를 조율하고, 의존성이나 수명주기 관리가 필요할 때 클래스 컴포넌트를 활용합니다. 프론트는 기존 프레임워크의 상태·부수효과 관리 수단을 사용합니다. 분리는 흐름을 읽기 쉽게 만들 때 적용하며, 함수마다 파일이나 계층을 만들지 않습니다. KISS·YAGNI·SOLID는 구체적인 판단 기준으로 반영하고 기존 구조의 전면 재편을 요구하지 않습니다.
+
+예: `$socrates-setup 이 모노레포의 공통·프론트·백엔드 코딩 지침을 설정해줘.` 프론트나 백엔드만 지정할 수도 있습니다. 지침 문서만 변경하며, 일반 작업에 Socrates Step의 단계별 승인이나 엄격한 테스트 선행을 강제하지 않습니다. [스킬 원본](reference/socrates-setup/SKILL.md)과 [검증 기록](evals/reports/2026-11-05-socrates-setup.md)을 참고하세요.
+
+로컬 소스 설치는 Socrates, Socrates Step, Socrates Setup을 함께 설치합니다. 기존 릴리스 태그에는 새 스킬이 포함되지 않을 수 있습니다.
 
 ## 코딩 요청을 정렬하는 흐름
 

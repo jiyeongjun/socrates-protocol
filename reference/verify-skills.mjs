@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  socratesStepSourceDir,
-  socratesStepTargets,
-  socratesStepFiles,
+  companionSkills,
+  companionSkillFiles,
   agentTargetPath,
   buildOpenAIYaml,
   buildSkillDocument,
@@ -107,12 +106,14 @@ if (actualAgent !== expectedAgent) {
   console.error("openai agent yaml is out of sync with reference/openai-default-prompt.txt");
 }
 
-for (const [platform, dir] of Object.entries(socratesStepTargets)) {
-  for (const name of socratesStepFiles(platform)) {
-    const expected = `${(await readFile(path.join(socratesStepSourceDir, name), "utf8")).trimEnd()}\n`;
-    if (await readFile(path.join(dir, name), "utf8") !== expected) {
-      hasMismatch = true;
-      console.error(`${platform} socrates-step ${name} is out of sync`);
+for (const skill of companionSkills) {
+  for (const [platform, dir] of Object.entries(skill.targets)) {
+    for (const name of companionSkillFiles(skill, platform)) {
+      const expected = `${(await readFile(path.join(skill.sourceDir, name), "utf8")).trimEnd()}\n`;
+      if (await readFile(path.join(dir, name), "utf8") !== expected) {
+        hasMismatch = true;
+        console.error(`${platform} ${skill.name} ${name} is out of sync`);
+      }
     }
   }
 }

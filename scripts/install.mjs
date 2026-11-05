@@ -24,6 +24,10 @@ export const DEFAULT_VERSION = "v2.2.1";
 export const INSTALL_MANIFEST_NAME = ".socrates-install.json";
 
 const DEFAULT_MODE = "install";
+const COMPANION_SKILLS = Object.freeze([
+  { name: "socrates-step", referencesKey: "socratesStepReferences" },
+  { name: "socrates-setup", referencesKey: "socratesSetupReferences" },
+]);
 const REPO_SLUG = "jiyeongjun/socrates-protocol";
 const MANIFEST_SCHEMA_VERSION = 1;
 const OWNERSHIP_LEDGER_SCHEMA_VERSION = 1;
@@ -121,6 +125,9 @@ export function validateSkillLayout(parsed) {
     throw new Error("reference/skill-layout.json must contain an object");
   }
   return {
+    socratesSetupReferences: parsed.socratesSetupReferences === undefined
+      ? null
+      : validateFilenameArray(parsed.socratesSetupReferences, "socratesSetupReferences"),
     socratesStepReferences: parsed.socratesStepReferences === undefined
       ? null
       : validateFilenameArray(parsed.socratesStepReferences, "socratesStepReferences"),
@@ -134,20 +141,20 @@ export function validateSkillLayout(parsed) {
   };
 }
 
-function stepSourcePrefix(platform) {
-  return platform === "codex"
-    ? ".agents/skills/socrates-step/"
-    : ".claude/skills/socrates-step/";
+function companionSourcePrefix(platform, name) {
+  return `${platform === "codex" ? ".agents" : ".claude"}/skills/${name}/`;
 }
 
-function stepAssetSources(platform, layout) {
-  if (layout.socratesStepReferences === null) return [];
-  const dir = stepSourcePrefix(platform);
-  return [
-    `${dir}SKILL.md`,
-    ...(platform === "codex" ? [`${dir}agents/openai.yaml`] : []),
-    ...layout.socratesStepReferences.map((name) => `${dir}references/${name}`),
-  ];
+function companionAssetSources(platform, layout, skills = COMPANION_SKILLS) {
+  return skills.flatMap(({ name, referencesKey }) => {
+    if (layout[referencesKey] === null) return [];
+    const dir = companionSourcePrefix(platform, name);
+    return [
+      `${dir}SKILL.md`,
+      ...(platform === "codex" ? [`${dir}agents/openai.yaml`] : []),
+      ...layout[referencesKey].map((name) => `${dir}references/${name}`),
+    ];
+  });
 }
 
 export function listReleaseAssetPaths(rawSkillLayout) {
@@ -189,8 +196,8 @@ export function listReleaseAssetPaths(rawSkillLayout) {
     ...Object.values(claudeReferenceAssets),
     ...Object.values(claudeScriptAssets),
     ...Object.values(claudeAgentAssets),
-    ...stepAssetSources("codex", skillLayout),
-    ...stepAssetSources("claude", skillLayout),
+    ...companionAssetSources("codex", skillLayout),
+    ...companionAssetSources("claude", skillLayout),
   ];
 }
 
@@ -452,7 +459,7 @@ function listInstallAssetSources(platforms, layout) {
     }
   }
   for (const platform of platforms) {
-    for (const source of stepAssetSources(platform, layout)) sources.add(source);
+    for (const source of companionAssetSources(platform, layout)) sources.add(source);
   }
   return [...sources];
 }
@@ -570,11 +577,11 @@ async function resolveCodexSkillDirs(options, ops) {
     "skills",
     "socrates"
   );
-  const [hasLegacy, hasStepLegacy] = await Promise.all([
+  const legacyExists = await Promise.all([
     pathExists(legacy, ops),
-    pathExists(path.join(path.dirname(legacy), "socrates-step"), ops),
+    ...COMPANION_SKILLS.map(({ name }) => pathExists(path.join(path.dirname(legacy), name), ops)),
   ]);
-  if ((hasLegacy || hasStepLegacy || options.codexHomeExplicit) && legacy !== canonical) {
+  if ((legacyExists.some(Boolean) || options.codexHomeExplicit) && legacy !== canonical) {
     return [canonical, legacy];
   }
   return [canonical];
@@ -894,7 +901,9 @@ function allowedTransactionTargets(options, platforms, installerPaths = null) {
     });
   }
   for (const [skillDir, safeRoot] of [...skillRoots]) {
-    skillRoots.set(path.join(path.dirname(skillDir), "socrates-step"), safeRoot);
+    for (const { name } of COMPANION_SKILLS) {
+      skillRoots.set(path.join(path.dirname(skillDir), name), safeRoot);
+    }
   }
   return { skillRoots, agentRoots, ledgerTargets };
 }
@@ -1322,12 +1331,14 @@ function buildManifest(descriptor, options, installedAt) {
 }
 
 function trustedInternalManifestPair(asset, platform) {
-  const stepPrefix = stepSourcePrefix(platform);
-  if (asset.source.startsWith(stepPrefix)) {
-    return trustedInternalManifestPair({
-      ...asset,
-      source: asset.source.replace(stepPrefix, stepPrefix.replace("socrates-step/", "socrates/")),
-    }, platform);
+  for (const { name } of COMPANION_SKILLS) {
+    const prefix = companionSourcePrefix(platform, name);
+    if (asset.source.startsWith(prefix)) {
+      return trustedInternalManifestPair({
+        ...asset,
+        source: companionSourcePrefix(platform, "socrates") + asset.source.slice(prefix.length),
+      }, platform);
+    }
   }
   const exactPairs =
     platform === "codex"
@@ -1858,11 +1869,13 @@ async function createDescriptors(options, platforms, layout, loaded, ops) {
       ...buildClaudeAssets(skillDir, agentDir, layout, loaded),
     });
   }
-  if (layout.socratesStepReferences !== null) {
-    for (const descriptor of [...descriptors]) {
-      const skillDir = path.join(path.dirname(descriptor.skillDir), "socrates-step");
-      const prefix = stepSourcePrefix(descriptor.platform);
-      const internal = stepAssetSources(descriptor.platform, layout).map((source) => {
+  const primaryDescriptors = [...descriptors];
+  for (const skill of COMPANION_SKILLS) {
+    if (layout[skill.referencesKey] === null) continue;
+    for (const descriptor of primaryDescriptors) {
+      const skillDir = path.join(path.dirname(descriptor.skillDir), skill.name);
+      const prefix = companionSourcePrefix(descriptor.platform, skill.name);
+      const internal = companionAssetSources(descriptor.platform, layout, [skill]).map((source) => {
         const asset = makeInternalAsset(source, source.slice(prefix.length), loaded);
         asset.target = path.join(skillDir, asset.relativeTarget);
         return asset;
@@ -2824,11 +2837,13 @@ export async function uninstallSocrates(rawOptions = {}, dependencies = {}) {
     }
 
     for (const target of [...targets]) {
-      targets.push({
-        ...target,
-        skillDir: path.join(path.dirname(target.skillDir), "socrates-step"),
-        managesExternal: false,
-      });
+      for (const { name } of COMPANION_SKILLS) {
+        targets.push({
+          ...target,
+          skillDir: path.join(path.dirname(target.skillDir), name),
+          managesExternal: false,
+        });
+      }
     }
     const assetUnits = [];
     const prune = [];

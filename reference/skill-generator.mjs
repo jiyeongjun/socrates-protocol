@@ -18,17 +18,24 @@ export const skillLayoutPath = path.join(__dirname, "skill-layout.json");
 
 const skillLayout = readSkillLayout();
 
-export const socratesStepReferenceNames = skillLayout.socratesStepReferences;
-export const socratesStepSourceDir = path.join(__dirname, "socrates-step");
-export const socratesStepTargets = {
-  codex: path.resolve(__dirname, "../.agents/skills/socrates-step"),
-  claude: path.resolve(__dirname, "../.claude/skills/socrates-step"),
-};
-export function socratesStepFiles(platform) {
+export const companionSkills = [
+  ["socrates-step", skillLayout.socratesStepReferences],
+  ["socrates-setup", skillLayout.socratesSetupReferences],
+].map(([name, references]) => ({
+  name,
+  references,
+  sourceDir: path.join(__dirname, name),
+  targets: {
+    codex: path.resolve(__dirname, `../.agents/skills/${name}`),
+    claude: path.resolve(__dirname, `../.claude/skills/${name}`),
+  },
+}));
+
+export function companionSkillFiles(skill, platform) {
   return [
     "SKILL.md",
     ...(platform === "codex" ? ["agents/openai.yaml"] : []),
-    ...socratesStepReferenceNames.map((name) => `references/${name}`),
+    ...skill.references.map((name) => `references/${name}`),
   ];
 }
 
@@ -140,6 +147,11 @@ export function validateGeneratedSkillLayout(parsed) {
   }
 
   return {
+    socratesSetupReferences: validateGeneratedArray(
+      parsed.socratesSetupReferences ?? [],
+      "socratesSetupReferences",
+      "md"
+    ),
     socratesStepReferences: validateGeneratedArray(
       parsed.socratesStepReferences ?? [],
       "socratesStepReferences",
@@ -226,7 +238,7 @@ export function buildOpenAIYaml({ promptSource }) {
 
 function generatedDirectorySpecs() {
   return [
-    ...Object.entries(socratesStepTargets).flatMap(([platform, dir]) => [
+    ...companionSkills.flatMap((skill) => Object.entries(skill.targets).flatMap(([platform, dir]) => [
       {
         dir,
         expected: new Set(["SKILL.md", "references", ...(platform === "codex" ? ["agents"] : [])]),
@@ -234,7 +246,7 @@ function generatedDirectorySpecs() {
       },
       {
         dir: path.join(dir, "references"),
-        expected: new Set(socratesStepReferenceNames),
+        expected: new Set(skill.references),
         managed: () => true,
       },
       {
@@ -242,7 +254,7 @@ function generatedDirectorySpecs() {
         expected: new Set(platform === "codex" ? ["openai.yaml"] : []),
         managed: () => true,
       },
-    ]),
+    ])),
     {
       dir: path.dirname(skillTargets.codex.path),
       expected: new Set(["SKILL.md", "agents", "references"]),

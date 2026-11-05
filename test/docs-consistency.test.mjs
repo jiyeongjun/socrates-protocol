@@ -62,6 +62,7 @@ test("generated layout is minimal and rejects unsafe names", () => {
   for (const invalid of [
     { ...base, skillReferences: ["../escape.md"] },
     { ...base, socratesStepReferences: ["../escape.md"] },
+    { ...base, socratesSetupReferences: ["../escape.md"] },
     { ...base, skillReferences: ["nested/one.md"] },
     { ...base, codexAgents: ["/absolute.toml"] },
     { ...base, claudeAgents: ["dup.md", "DUP.md"] },

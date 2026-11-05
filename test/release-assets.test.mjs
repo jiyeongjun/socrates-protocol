@@ -58,6 +58,11 @@ test("release asset manifest stays aligned with package version and shipped file
   assert.equal(assetPaths.includes(".claude/skills/socrates/SKILL.md"), true);
   assert.equal(assetPaths.includes(".agents/skills/socrates-step/SKILL.md"), true);
   assert.equal(assetPaths.includes(".claude/skills/socrates-step/SKILL.md"), true);
+  for (const host of [".agents", ".claude"]) {
+    for (const file of ["SKILL.md", "references/common.md", "references/frontend.md", "references/backend.md"]) {
+      assert.equal(assetPaths.includes(`${host}/skills/socrates-setup/${file}`), true);
+    }
+  }
   assert.equal(
     assetPaths.includes(
       ".agents/skills/socrates/references/guided-learning.md"

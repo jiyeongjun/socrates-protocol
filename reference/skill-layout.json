@@ -12,5 +12,10 @@
   "socratesStepReferences": [
     "worked-cases.md",
     "sources.md"
+  ],
+  "socratesSetupReferences": [
+    "common.md",
+    "frontend.md",
+    "backend.md"
   ]
 }

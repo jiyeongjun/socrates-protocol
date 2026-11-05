@@ -162,6 +162,13 @@ test("parseArgs and layout validation reject invalid input", () => {
       claudeAgents: [],
     },
     {
+      skillReferences: [],
+      skillScripts: [],
+      codexAgents: [],
+      claudeAgents: [],
+      socratesSetupReferences: ["../escape.md"],
+    },
+    {
       skillReferences: ["one.md", "ONE.md"],
       skillScripts: [],
       codexAgents: [],
@@ -731,18 +738,20 @@ test("socrates-step installs alongside Socrates on both hosts and uninstalls onl
   }
 });
 
-test("modified socrates-step blocks uninstall before changing either skill", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "socrates-step-modified-"));
-  const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
-  await installSocrates(options);
-  const socrates = path.join(root, codexSkillRelative, "SKILL.md");
-  const original = await readFile(socrates, "utf8");
-  const step = path.join(root, ".agents", "skills", "socrates-step", "SKILL.md");
-  await writeFile(step, "user customization\n");
-  await assert.rejects(() => uninstallSocrates(options), /modified/i);
-  assert.equal(await readFile(socrates, "utf8"), original);
-  assert.equal(await readFile(step, "utf8"), "user customization\n");
-});
+for (const skillName of ["socrates-step", "socrates-setup"]) {
+  test(`modified ${skillName} blocks uninstall before changing any skill`, async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "socrates-step-modified-"));
+    const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
+    await installSocrates(options);
+    const socrates = path.join(root, codexSkillRelative, "SKILL.md");
+    const original = await readFile(socrates, "utf8");
+    const step = path.join(root, ".agents", "skills", skillName, "SKILL.md");
+    await writeFile(step, "user customization\n");
+    await assert.rejects(() => uninstallSocrates(options), /modified/i);
+    assert.equal(await readFile(socrates, "utf8"), original);
+    assert.equal(await readFile(step, "utf8"), "user customization\n");
+  });
+}
 
 test("legacy source layouts remain installable without the sibling skill", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "socrates-step-legacy-"));
@@ -752,53 +761,83 @@ test("legacy source layouts remain installable without the sibling skill", async
     if (relativePath !== "reference/skill-layout.json") return contents;
     const layout = JSON.parse(contents);
     delete layout.socratesStepReferences;
+    delete layout.socratesSetupReferences;
     return JSON.stringify(layout);
   };
   await installSocrates(options, { loadAsset });
   await access(path.join(root, codexSkillRelative, "SKILL.md"));
   await assertMissing(path.join(root, ".agents", "skills", "socrates-step"));
+  await assertMissing(path.join(root, ".agents", "skills", "socrates-setup"));
 });
 
-test("sibling activation failure rolls back both skill directories and ownership", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "socrates-step-rollback-"));
-  const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
+for (const skillName of ["socrates-step", "socrates-setup"]) {
+  test(`sibling activation failure rolls back all skill directories and ownership (${skillName})`, async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "socrates-step-rollback-"));
+    const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
+    await installSocrates(options);
+    const skillDirs = [codexSkillRelative, ...["socrates-step", "socrates-setup"].map((name) => path.join(".agents", "skills", name))];
+    const tracked = skillDirs.flatMap((dir) => [
+      path.join(root, dir, "SKILL.md"),
+      path.join(root, dir, INSTALL_MANIFEST_NAME),
+    ]);
+    tracked.push(installerPaths(root).ledgerPath);
+    const previous = await Promise.all(tracked.map((file) => readFile(file, "utf8")));
+    let injected = false;
+    await assert.rejects(() => installSocrates(options, {
+      loadAsset: async (source) => {
+        const contents = await readFile(path.join(repoRoot, source), "utf8");
+        return source.endsWith("/SKILL.md") ? `${contents}\nUpdated skill content.\n` : contents;
+      },
+      rename: async (source, target) => {
+        if (!injected && source.includes(".socrates.stage-") && target.endsWith(`/${skillName}`)) {
+          injected = true;
+          throw new Error("injected sibling activation failure");
+        }
+        return rename(source, target);
+      },
+    }), /injected sibling activation failure/);
+    assert.equal(injected, true);
+    assert.deepEqual(await Promise.all(tracked.map((file) => readFile(file, "utf8"))), previous);
+    await assertMissing(installerPaths(root).journalPath);
+    await uninstallSocrates(options);
+  });
+}
+
+for (const skillName of ["socrates-step", "socrates-setup"]) {
+  test(`sibling manifests cannot transfer ownership between skill directories (${skillName})`, async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "socrates-step-ownership-"));
+    const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
+    await installSocrates(options);
+    const originalDir = path.join(root, codexSkillRelative);
+    const stepDir = path.join(root, ".agents", "skills", skillName);
+    const originalManifest = await readFile(path.join(originalDir, INSTALL_MANIFEST_NAME), "utf8");
+    const previous = await Promise.all([originalDir, stepDir].map((dir) => readFile(path.join(dir, "SKILL.md"), "utf8")));
+    await writeFile(path.join(stepDir, INSTALL_MANIFEST_NAME), originalManifest);
+    await assert.rejects(() => uninstallSocrates(options), /trusted Socrates ownership ledger/);
+    assert.deepEqual(await Promise.all([originalDir, stepDir].map((dir) => readFile(path.join(dir, "SKILL.md"), "utf8"))), previous);
+  });
+}
+
+test("socrates-setup installs, updates idempotently, and preserves user files on both hosts", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "socrates-setup-install-"));
+  const options = { platform: "both", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
   await installSocrates(options);
-  const skillDirs = [codexSkillRelative, path.join(".agents", "skills", "socrates-step")];
-  const tracked = skillDirs.flatMap((dir) => [
-    path.join(root, dir, "SKILL.md"),
-    path.join(root, dir, INSTALL_MANIFEST_NAME),
-  ]);
-  tracked.push(installerPaths(root).ledgerPath);
-  const previous = await Promise.all(tracked.map((file) => readFile(file, "utf8")));
-  let injected = false;
-  await assert.rejects(() => installSocrates(options, {
-    loadAsset: async (source) => {
-      const contents = await readFile(path.join(repoRoot, source), "utf8");
-      return source.endsWith("/SKILL.md") ? `${contents}\nUpdated skill content.\n` : contents;
-    },
-    rename: async (source, target) => {
-      if (!injected && source.includes(".socrates.stage-") && target.endsWith("/socrates-step")) {
-        injected = true;
-        throw new Error("injected sibling activation failure");
-      }
-      return rename(source, target);
-    },
-  }), /injected sibling activation failure/);
-  assert.equal(injected, true);
-  assert.deepEqual(await Promise.all(tracked.map((file) => readFile(file, "utf8"))), previous);
-  await assertMissing(installerPaths(root).journalPath);
+  for (const host of [".agents", ".claude"]) {
+    const dir = path.join(root, host, "skills", "socrates-setup");
+    for (const file of ["SKILL.md", "references/common.md", "references/frontend.md", "references/backend.md",
+      ...(host === ".agents" ? ["agents/openai.yaml"] : [])]) {
+      assert.equal(await readFile(path.join(dir, file), "utf8"),
+        await readFile(path.join(repoRoot, host, "skills", "socrates-setup", file), "utf8"));
+    }
+    const before = await readFile(path.join(dir, INSTALL_MANIFEST_NAME), "utf8");
+    await installSocrates(options);
+    assert.equal(await readFile(path.join(dir, INSTALL_MANIFEST_NAME), "utf8"), before);
+    await writeFile(path.join(dir, "personal-note.txt"), "keep me\n");
+  }
   await uninstallSocrates(options);
-});
-
-test("sibling manifests cannot transfer ownership between skill directories", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "socrates-step-ownership-"));
-  const options = { platform: "codex", scope: "repo", targetRepo: root, sourceRoot: repoRoot };
-  await installSocrates(options);
-  const originalDir = path.join(root, codexSkillRelative);
-  const stepDir = path.join(root, ".agents", "skills", "socrates-step");
-  const originalManifest = await readFile(path.join(originalDir, INSTALL_MANIFEST_NAME), "utf8");
-  const previous = await Promise.all([originalDir, stepDir].map((dir) => readFile(path.join(dir, "SKILL.md"), "utf8")));
-  await writeFile(path.join(stepDir, INSTALL_MANIFEST_NAME), originalManifest);
-  await assert.rejects(() => uninstallSocrates(options), /trusted Socrates ownership ledger/);
-  assert.deepEqual(await Promise.all([originalDir, stepDir].map((dir) => readFile(path.join(dir, "SKILL.md"), "utf8"))), previous);
+  for (const host of [".agents", ".claude"]) {
+    const dir = path.join(root, host, "skills", "socrates-setup");
+    await assertMissing(path.join(dir, "SKILL.md"));
+    assert.equal(await readFile(path.join(dir, "personal-note.txt"), "utf8"), "keep me\n");
+  }
 });
