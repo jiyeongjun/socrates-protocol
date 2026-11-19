@@ -1,0 +1,6 @@
+# Interview design sources
+
+- RobMitt’s `grill-me` follows dependencies between design choices, asks one question per turn, and checks available files before asking the user. Socrates Interview uses those ideas and lets the host and the type of decision determine how to ask. [Original skill](https://github.com/RobMitt/grill-me-skill/blob/31d61d68fc406f8cc2a944b4b10e6f23877720f1/SKILL.md)
+- Vijayvargiya, Viswanathan, and Neubig evaluated which missing information affects software issue resolution and which questions simulated users can answer. This informed the choice to ask about observable behavior and to inspect discoverable implementation facts. [Asking What Matters, April 2026](https://arxiv.org/abs/2604.14624)
+- Chen and colleagues evaluated interview quality and final requirements documents separately on 341 repository tasks. Stronger interviewing did not consistently produce better documents. This motivated a separate check of the closing summary against the user's latest answers. [ReqClarifyBench, October 2026](https://arxiv.org/abs/2610.13022)
+- Tang and colleagues used planning problems with missing facts, some of which could change the optimal plan. Their results motivated comparing two plausible answers to a question and asking what decision would change. [Ask2Decide, November 2026 preprint](https://arxiv.org/abs/2611.13015v2)

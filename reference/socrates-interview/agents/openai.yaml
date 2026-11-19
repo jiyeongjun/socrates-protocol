@@ -1,0 +1,4 @@
+interface:
+  display_name: "Socrates Interview"
+  short_description: "Stress-test a plan one decision at a time"
+  default_prompt: "Use $socrates-interview to challenge my plan and help me settle the decisions that affect the outcome."

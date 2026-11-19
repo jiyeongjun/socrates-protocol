@@ -8,6 +8,12 @@
 
 Socrates aligns natural-language intent with code for Codex and Claude Code. It inspects existing context, asks about consequential gaps, makes the proposed behavior and design reviewable, and carries the confirmed scope through implementation and verification. It also remains a **visual-first learning skill** for concepts, code, trade-offs, and incidents.
 
+## Socrates Interview
+
+Use `$socrates-interview` in Codex or `/socrates-interview` in Claude Code when you want someone to challenge a plan one decision at a time. It checks available evidence, follows up on your answer, and finishes with what you decided and what is still open. The interview works with an existing repository or an idea on its own.
+
+For example, try `$socrates-interview When a workshop seat opens up, I want to alert the waitlist. Interview me about the offer policy.` Offering the seat to the first person for twenty minutes and notifying everyone at once give different people the chance to claim it. That choice is worth discussing before choosing the notification wording. [Skill and design sources](reference/socrates-interview/SKILL.md) · [Claude Code test results](evals/reports/2026-11-19-socrates-interview.md)
+
 ## Socrates Step: implement one agreed behavior at a time
 
 Use `$socrates-step` in Codex or `/socrates-step` in Claude Code to propose a small behavior, confirm it, then test, implement, and assess the structure before the next proposal. Explicit delegation of a bounded scope avoids repeated confirmation. A direct request for a concrete small change also authorizes that step, unless the user explicitly requires confirmation each time. A broad goal starts with code and constraint discovery and a useful first behavior.
@@ -31,7 +37,7 @@ The preferred design composes pure calculations and cohesive components: backend
 
 Example: `$socrates-setup Set up common, frontend, and backend coding instructions for this monorepo.` For a focused request, specify frontend or backend. Only instruction documents change; this does not impose Socrates Step's approval or test-first loop on ordinary work. See the [skill source](reference/socrates-setup/SKILL.md) and [verification report](evals/reports/2026-11-05-socrates-setup.md).
 
-The local-source installer below installs Socrates, Socrates Step, and Socrates Setup. Existing published release tags may not include the newer skills.
+The local-source installer below installs Socrates, Socrates Interview, Socrates Step, and Socrates Setup. Existing published release tags may not include the newer skills.
 
 ## Align a coding request
 

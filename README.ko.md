@@ -8,6 +8,12 @@
 
 Socrates는 Codex와 Claude Code에서 자연어 의도를 코드까지 일관되게 연결하는 스킬입니다. 기존 맥락을 조사하고, 결과를 바꾸는 빈칸에 질문하고, 요구사항과 설계를 교차 확인한 뒤 합의한 범위를 구현하고 검증합니다. 개념·코드·트레이드오프·장애 원인을 설명하는 **시각화 우선 학습 스킬**의 역할도 유지합니다.
 
+## Socrates Interview
+
+내 계획에서 놓친 전제를 질문으로 짚어 보고 싶을 때 Codex에서는 `$socrates-interview`, Claude Code에서는 `/socrates-interview`를 사용합니다. 코드나 문서로 알 수 있는 사실은 먼저 확인하고, 앞선 답에 따라 다음 질문을 고릅니다. 아이디어만 있어도 시작할 수 있고, 마칠 때는 결정한 내용과 아직 열린 쟁점을 정리합니다.
+
+예를 들어 `$socrates-interview 워크숍 취소석을 대기자에게 알리고 싶어. 배정 방침을 정할 수 있게 인터뷰해줘.`라고 해 보세요. 맨 앞 사람에게 20분간 기회를 줄지, 대기자 모두에게 동시에 알릴지에 따라 좌석을 받을 사람이 달라집니다. 알림 문구를 다듬기 전에 짚을 만한 질문입니다. [스킬 원본과 설계 근거](reference/socrates-interview/SKILL.md) · [Claude Code 실험 결과](evals/reports/2026-11-19-socrates-interview.md)
+
 ## Socrates Step: 한 단계씩 합의하며 구현하기
 
 `$socrates-step`(Codex) 또는 `/socrates-step`(Claude Code)은 다음 작은 동작을 제안하고 확인받은 뒤 테스트·구현·구조 점검을 진행합니다. 결과와 다음 제안을 함께 보여주며, 전체 범위를 명시적으로 맡기면 그 범위는 재확인 없이 이어갑니다. 사용자가 직접 지정한 작은 구현 요청도 해당 단계의 승인으로 보되, 매번 먼저 확인하라는 명시적인 요청은 우선합니다.
@@ -31,7 +37,7 @@ Socrates가 요구사항과 설계를 정렬하고, Socrates Step이 구현 중�
 
 예: `$socrates-setup 이 모노레포의 공통·프론트·백엔드 코딩 지침을 설정해줘.` 프론트나 백엔드만 지정할 수도 있습니다. 지침 문서만 변경하며, 일반 작업에 Socrates Step의 단계별 승인이나 엄격한 테스트 선행을 강제하지 않습니다. [스킬 원본](reference/socrates-setup/SKILL.md)과 [검증 기록](evals/reports/2026-11-05-socrates-setup.md)을 참고하세요.
 
-로컬 소스 설치는 Socrates, Socrates Step, Socrates Setup을 함께 설치합니다. 기존 릴리스 태그에는 새 스킬이 포함되지 않을 수 있습니다.
+로컬 소스 설치는 Socrates, Socrates Interview, Socrates Step, Socrates Setup을 함께 설치합니다. 기존 릴리스 태그에는 새 스킬이 포함되지 않을 수 있습니다.
 
 ## 코딩 요청을 정렬하는 흐름
 

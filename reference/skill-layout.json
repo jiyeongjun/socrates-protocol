@@ -9,6 +9,9 @@
   "skillScripts": [],
   "codexAgents": [],
   "claudeAgents": [],
+  "socratesInterviewReferences": [
+    "sources.md"
+  ],
   "socratesStepReferences": [
     "worked-cases.md",
     "sources.md"
