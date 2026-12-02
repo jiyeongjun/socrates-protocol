@@ -20,7 +20,13 @@ Deliver one useful behavior at a time while keeping the next change feasible.
 ## Test, then implement
 
 - Establish the relevant baseline. Preserve unrelated changes and distinguish pre-existing failures.
+- Design the first example against two cases: a plausible wrong result it must reject, and an allowed implementation change it must accept. Assert what the consumer observes. For a reader-compatible format, compare the decoded fields. For a returned service, exercise the promised operations. Exact bytes, concrete classes, incidental attributes and internal factory calls need an explicit consumer contract before they belong in a test. A prohibited effect such as a duplicate charge is itself observable.
 - Write one focused failing example and run it **before adding another test or changing production code**. Confirm that it fails for the intended missing behavior, not an unrelated environment problem.
+- Before writing the implementation, trace the changed value from its producer to its consumer. Apply the decisions relevant to this step:
+  - Reuse an existing primitive or library when it supplies the required guarantees, including failure handling and ownership. Use the format's parser or serializer for supported quoting and escaping. Build a specialized primitive when its required behavior is missing.
+  - Validate at the boundary that lacks the guarantee, then carry the parsed or validated value forward. Recheck after mutation or at a new trust boundary when necessary. Pass required data through an explicit field or parameter; keep an open metadata map when extensions actually own its keys.
+  - Use the names already used by the schema, callers and neighboring code. Give different domain concepts distinct names. Prefer recognizable spellings and established aliases at the use site.
+  - Express a small operation directly. Introduce a wrapper or interface for a concrete policy, conversion, lifecycle or callback contract. When replacing a dependency, follow its setup to its remaining consumers, including registration side effects, and retire obsolete setup in the touched path.
 - Implement only enough to satisfy that example and existing contracts. Run the focused test and relevant regressions, then add the next example within the approved step.
 - When adding or reviewing a test of a log message or call sequence, trace the actual consumer. Read relevant alert rules or operations docs even when those files are outside the diff. Keep the properties they depend on. For example, an alert that matches message text justifies asserting that text. Require an exact call count only if the contract specifies one.
 - Group normal and boundary cases for the same small operation into one approval. Each test does not need another user confirmation.
@@ -30,6 +36,7 @@ Deliver one useful behavior at a time while keeping the next change feasible.
 
 ## Keep the next change feasible
 
+- After green, revisit those two cases against the assertions actually written. Drop or narrow any new assertion that would fail on the allowed change; retain coverage of the wrong result.
 - After green, inspect touched code for actual friction: duplicated rules, accumulating special cases, unclear state ownership, or changes spreading across unrelated modules.
 - Before inlining a single-caller wrapper, trace the call across it. Preserve any unit conversion, compatibility rule, or policy the caller relies on. Simplify pure forwarding when it makes the changed path harder to follow.
 - Make the smallest justified improvement; adequate structure needs no refactor. Do not build speculative frameworks or expand into unrelated cleanup.

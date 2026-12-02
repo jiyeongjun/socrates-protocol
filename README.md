@@ -22,6 +22,8 @@ For example, try `$socrates-interview When a workshop seat opens up, I want to a
 
 Use `$socrates-step` in Codex or `/socrates-step` in Claude Code to propose a small behavior, confirm it, then test, implement, and assess the structure before the next proposal. Explicit delegation of a bounded scope avoids repeated confirmation. A direct request for a concrete small change also authorizes that step, unless the user explicitly requires confirmation each time. A broad goal starts with code and constraint discovery and a useful first behavior.
 
+While writing each test and implementation, Step checks what the caller needs, reuses existing guarantees and domain names, and introduces an abstraction only for a concrete responsibility. [Implementation evaluation](evals/reports/2026-12-02-socrates-slop.md#preventing-slop-during-step-implementation)
+
 Socrates aligns requirements and design; Socrates Step maintains alignment during implementation. Either skill works independently. First implementations, feature additions, bug fixes, refactors, and measured performance work use the same loop. Explanation-only requests do not enter implementation.
 
 ```text

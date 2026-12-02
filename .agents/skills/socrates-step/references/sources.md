@@ -27,3 +27,5 @@ Per-step proposal and confirmation is this user's requested Socrates interaction
 Socrates establishes intended behavior and consequential choices. Socrates Step governs execution cadence after or alongside that agreement. Learning and explanation requests remain outside this implementation workflow. Neither skill guarantees correctness, understanding, or maintainability solely through its prompt.
 
 We do not copy language-specific style preferences, mandate a rewrite in Python, enforce refactoring on every green test, require automatic commits, or clean all pre-existing warnings as a side effect of a bounded change. These would turn context-specific practices into unrelated obligations.
+
+The implementation guidance also adapts the review patterns in Ohad Ravid's article into choices about tests, APIs, names, dependencies and formats while writing a change. The standalone Slop skill uses the same patterns to review existing code. [The Big List of Slop](https://ohadravid.github.io/posts/2026-11-list-of-slop/)
