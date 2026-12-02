@@ -10,7 +10,7 @@ Socrates aligns natural-language intent with code for Codex and Claude Code. It 
 
 ## Socrates Slop
 
-Use `$socrates-slop` in Codex or `/socrates-slop` in Claude Code to review a diff for unnecessary complexity or brittle tests. Each finding identifies the line, the behavior or maintenance cost, and a smaller alternative. The review can return zero findings. [Skill source](reference/socrates-slop/SKILL.md) · [Claude Code evaluation](evals/reports/2026-12-02-socrates-slop.md)
+Use `$socrates-slop` in Codex or `/socrates-slop` in Claude Code to review a diff for unnecessary complexity, misleading names, or brittle tests. Each finding identifies the line, the behavior or maintenance cost, and a smaller alternative. The review can return zero findings. [Skill source](reference/socrates-slop/SKILL.md) · [Claude Code evaluation](evals/reports/2026-12-02-socrates-slop.md)
 
 ## Socrates Interview
 

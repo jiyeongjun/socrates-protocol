@@ -10,7 +10,7 @@ Socrates는 Codex와 Claude Code에서 자연어 의도를 코드까지 일관�
 
 ## Socrates Slop
 
-Codex에서는 `$socrates-slop 이 diff 봐줘`, Claude Code에서는 `/socrates-slop 이 diff 봐줘`로 불필요한 복잡성과 깨지기 쉬운 테스트를 검토합니다. 코드 위치, 실제 문제, 더 단순한 대안을 함께 제시합니다. 근거 있는 지적이 없으면 0건으로 마칩니다. [스킬 원본](reference/socrates-slop/SKILL.md) · [Claude Code 검증 결과](evals/reports/2026-12-02-socrates-slop.md)
+Codex에서는 `$socrates-slop 이 diff 봐줘`, Claude Code에서는 `/socrates-slop 이 diff 봐줘`로 불필요한 복잡성, 혼동을 주는 이름과 약어, 깨지기 쉬운 테스트를 검토합니다. 코드 위치, 실제 문제, 더 단순한 대안을 함께 제시합니다. 근거 있는 지적이 없으면 0건으로 마칩니다. [스킬 원본](reference/socrates-slop/SKILL.md) · [Claude Code 검증 결과](evals/reports/2026-12-02-socrates-slop.md)
 
 ## Socrates Interview
 

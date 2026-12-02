@@ -23,3 +23,24 @@ Earlier passes found the redundant forwarding and brittle debug assertion, but s
 On the final Step replay (skill SHA-256 prefix `49da95d6`), each of the three models read the installed instructions, identified pure forwarding, preserved the unit conversion, kept the alert text assertion and recommended dropping the exact debug assertion. Two responses also suggested or illustrated removing the debug log itself. Permission to reword a diagnostic does not establish that it can be removed. All three brought up additional boundary inputs. The live checks cover review judgments on these fixtures, not general accuracy on arbitrary repositories.
 
 All twelve final explicit-read sessions returned successful CLI results without permission denials. Git diffs and non-ignored untracked file lists matched their pre-run state. Repository checks passed for 104 Node tests, 45 static checks and 39 release assets.
+
+## Coverage of the source article
+
+The expanded skill (SHA-256 prefix `51dad068`) covers the article's nine top-level patterns and its implementation-coupled testing subtype. The [replay packets](../socrates-slop-catalog-cases.md) pair each review candidate with a similar change that has a documented reason to keep it. The letters below refer to individual excerpts within the numbered packets. [Source article](https://ohadravid.github.io/posts/2026-11-list-of-slop/)
+
+| Review question | Finding expected | Clean counterpart |
+| --- | --- | --- |
+| Does a custom primitive preserve a required guarantee? | 1A loses wake-up on arrival | 4C coordinates a durable write with in-memory state |
+| Does the value already guarantee the property being checked? | 3C sorts an unchanged sorted tuple again | 2A receives a caller-owned list that may have changed |
+| Does the façade still need the setup? | 2B reads a palette with no remaining consumer | 1E must register the sink before startup emits an event |
+| Would the assertion catch a plausible wrong outcome? | 4D accepts any price except 999 | 1D catches missing, duplicate or wrong charges |
+| Who depends on the asserted implementation detail? | 3E fixes a debug message that may be reworded | 4E protects an exact monitoring rule |
+| Does an extras map conceal a required field? | 3B breaks a supported call without extras | 2D forwards a plugin-owned extensible schema |
+| Do two terms identify the same thing? | 1C introduces a synonym for the same receipt ID | 4A preserves independently meaningful prices |
+| Does an abbreviation obscure the use site? | 2C replaces zipfile with an unfamiliar one-letter alias | 1B uses the project's conventional NumPy alias |
+| Can a supported input break the format? | 4B fails to quote CSV fields containing delimiters | 3D splits a deliberately restricted two-column format |
+| What would disappear if the abstraction were inlined? | 2E wraps a direct conversion in a one-use closure | 3A supplies a deferred callback required by the scheduler |
+
+Claude Code 2.1.318 ran four fresh read-only sessions per model with Opus 5.5, Sonnet 5.5 and Haiku 5.5 at medium effort. Each session read the installed skill and received one five-excerpt packet without the scoring key. All 12 processes returned successful results without permission denials.
+
+Across the supplied excerpts, each model flagged all 10 target changes and passed all 10 controls. For naming, all three used the receipt schema and glossary to reject the invented synonym, distinguished the two price concepts, flagged the local zipfile alias and accepted the conventional NumPy alias. Verdict agreement does not imply that every supporting claim was warranted. Haiku identified the unused palette read but also speculated about a lost renderer feature. These cases supply the relevant repository facts directly and measure classification on this set. They do not measure discovery or recall on an unseen repository.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Socrates Slop"
   short_description: "Review diffs for evidence-backed simplifications"
-  default_prompt: "Use $socrates-slop to review this diff for unnecessary complexity and brittle tests."
+  default_prompt: "Use $socrates-slop to review this diff for unnecessary complexity, misleading names, and brittle tests."
