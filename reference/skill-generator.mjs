@@ -21,6 +21,7 @@ const skillLayout = readSkillLayout();
 export const companionSkills = [
   ["socrates-step", skillLayout.socratesStepReferences],
   ["socrates-setup", skillLayout.socratesSetupReferences],
+  ["socrates-slop", skillLayout.socratesSlopReferences],
   ["socrates-interview", skillLayout.socratesInterviewReferences],
 ].map(([name, references]) => ({
   name,
@@ -148,6 +149,11 @@ export function validateGeneratedSkillLayout(parsed) {
   }
 
   return {
+    socratesSlopReferences: validateGeneratedArray(
+      parsed.socratesSlopReferences ?? [],
+      "socratesSlopReferences",
+      "md"
+    ),
     socratesInterviewReferences: validateGeneratedArray(
       parsed.socratesInterviewReferences ?? [],
       "socratesInterviewReferences",

@@ -9,6 +9,7 @@
   "skillScripts": [],
   "codexAgents": [],
   "claudeAgents": [],
+  "socratesSlopReferences": [],
   "socratesInterviewReferences": [
     "sources.md"
   ],

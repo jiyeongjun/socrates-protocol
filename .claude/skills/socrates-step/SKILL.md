@@ -22,6 +22,7 @@ Deliver one useful behavior at a time while keeping the next change feasible.
 - Establish the relevant baseline. Preserve unrelated changes and distinguish pre-existing failures.
 - Write one focused failing example and run it **before adding another test or changing production code**. Confirm that it fails for the intended missing behavior, not an unrelated environment problem.
 - Implement only enough to satisfy that example and existing contracts. Run the focused test and relevant regressions, then add the next example within the approved step.
+- When adding or reviewing a test of a log message or call sequence, trace the actual consumer. Read relevant alert rules or operations docs even when those files are outside the diff. Keep the properties they depend on. For example, an alert that matches message text justifies asserting that text. Require an exact call count only if the contract specifies one.
 - Group normal and boundary cases for the same small operation into one approval. Each test does not need another user confirmation.
 - If a test already passes, check whether the behavior already exists or the example misses the defect. Do not manufacture a failure or unnecessary implementation.
 - Never obtain green by silently weakening assertions, disabling tests, or redefining expectations around a bug. An approved contract change may require changing expectations; explain the change and preserve unaffected coverage.
@@ -30,6 +31,7 @@ Deliver one useful behavior at a time while keeping the next change feasible.
 ## Keep the next change feasible
 
 - After green, inspect touched code for actual friction: duplicated rules, accumulating special cases, unclear state ownership, or changes spreading across unrelated modules.
+- Before inlining a single-caller wrapper, trace the call across it. Preserve any unit conversion, compatibility rule, or policy the caller relies on. Simplify pure forwarding when it makes the changed path harder to follow.
 - Make the smallest justified improvement; adequate structure needs no refactor. Do not build speculative frameworks or expand into unrelated cleanup.
 - Keep structural and behavioral changes distinguishable. Verify behavior before and after structural edits. If commits are requested, separate their logical purposes; do not create commits merely because this skill is active.
 - Local cleanup belongs inside the approved step. A separate preparatory refactor needs its own proposal unless covered by existing approval or delegation. Substantial redesign or expanded scope requires a new agreement.

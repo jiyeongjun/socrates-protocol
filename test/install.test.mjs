@@ -36,7 +36,7 @@ const testInstallerStateRoot = await mkdtemp(
 );
 const codexSkillRelative = path.join(".agents", "skills", "socrates");
 const claudeSkillRelative = path.join(".claude", "skills", "socrates");
-const companionNames = ["socrates-step", "socrates-setup", "socrates-interview"];
+const companionNames = ["socrates-step", "socrates-setup", "socrates-interview", "socrates-slop"];
 
 function installerPaths(root) {
   return installerStatePaths(
@@ -763,6 +763,7 @@ test("legacy source layouts remain installable without the sibling skill", async
     const layout = JSON.parse(contents);
     delete layout.socratesStepReferences;
     delete layout.socratesSetupReferences;
+    delete layout.socratesSlopReferences;
     delete layout.socratesInterviewReferences;
     return JSON.stringify(layout);
   };
@@ -771,6 +772,7 @@ test("legacy source layouts remain installable without the sibling skill", async
   await assertMissing(path.join(root, ".agents", "skills", "socrates-step"));
   await assertMissing(path.join(root, ".agents", "skills", "socrates-setup"));
   await assertMissing(path.join(root, ".agents", "skills", "socrates-interview"));
+  await assertMissing(path.join(root, ".agents", "skills", "socrates-slop"));
 });
 
 test("both hosts gain the interview skill when upgrading a layout with Step and Setup", async (t) => {

@@ -8,6 +8,10 @@
 
 Socrates aligns natural-language intent with code for Codex and Claude Code. It inspects existing context, asks about consequential gaps, makes the proposed behavior and design reviewable, and carries the confirmed scope through implementation and verification. It also remains a **visual-first learning skill** for concepts, code, trade-offs, and incidents.
 
+## Socrates Slop
+
+Use `$socrates-slop` in Codex or `/socrates-slop` in Claude Code to review a diff for unnecessary complexity or brittle tests. Each finding identifies the line, the behavior or maintenance cost, and a smaller alternative. The review can return zero findings. [Skill source](reference/socrates-slop/SKILL.md) · [Claude Code evaluation](evals/reports/2026-12-02-socrates-slop.md)
+
 ## Socrates Interview
 
 Use `$socrates-interview` in Codex or `/socrates-interview` in Claude Code when you want someone to challenge a plan one decision at a time. It checks available evidence, follows up on your answer, and finishes with what you decided and what is still open. The interview works with an existing repository or an idea on its own.
@@ -37,7 +41,7 @@ The preferred design composes pure calculations and cohesive components: backend
 
 Example: `$socrates-setup Set up common, frontend, and backend coding instructions for this monorepo.` For a focused request, specify frontend or backend. Only instruction documents change; this does not impose Socrates Step's approval or test-first loop on ordinary work. See the [skill source](reference/socrates-setup/SKILL.md) and [verification report](evals/reports/2026-11-05-socrates-setup.md).
 
-The local-source installer below installs Socrates, Socrates Interview, Socrates Step, and Socrates Setup. Existing published release tags may not include the newer skills.
+The local-source installer below installs Socrates, Socrates Interview, Socrates Step, Socrates Setup, and Socrates Slop. Existing published release tags may not include the newer skills.
 
 ## Align a coding request
 

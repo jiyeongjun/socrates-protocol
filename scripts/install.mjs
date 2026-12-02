@@ -27,6 +27,7 @@ const DEFAULT_MODE = "install";
 const COMPANION_SKILLS = Object.freeze([
   { name: "socrates-step", referencesKey: "socratesStepReferences" },
   { name: "socrates-setup", referencesKey: "socratesSetupReferences" },
+  { name: "socrates-slop", referencesKey: "socratesSlopReferences" },
   { name: "socrates-interview", referencesKey: "socratesInterviewReferences" },
 ]);
 const REPO_SLUG = "jiyeongjun/socrates-protocol";
@@ -126,6 +127,9 @@ export function validateSkillLayout(parsed) {
     throw new Error("reference/skill-layout.json must contain an object");
   }
   return {
+    socratesSlopReferences: parsed.socratesSlopReferences === undefined
+      ? null
+      : validateFilenameArray(parsed.socratesSlopReferences, "socratesSlopReferences"),
     socratesInterviewReferences: parsed.socratesInterviewReferences === undefined
       ? null
       : validateFilenameArray(parsed.socratesInterviewReferences, "socratesInterviewReferences"),
